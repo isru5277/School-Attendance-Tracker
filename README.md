@@ -25,6 +25,8 @@ src/
   App.jsx           Route definitions
   main.jsx          React application entry point
   styles.css        Responsive layout and solid-color visual theme
+public/
+  images/ghoin.jpg  Uploaded Ghion school photograph used by the homepage
 ```
 
 ## React concepts used
