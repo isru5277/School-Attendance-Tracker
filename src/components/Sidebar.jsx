@@ -1,10 +1,14 @@
+import { X } from 'lucide-react';
 import NavigationLinks from './NavigationLinks.jsx';
 import SchoolBrand from './SchoolBrand.jsx';
 
 export default function Sidebar({ open, onNavigate }) {
   return (
     <aside className={`sidebar${open ? ' sidebar-open' : ''}`}>
-      <SchoolBrand />
+      <div className="sidebar-header">
+        <SchoolBrand />
+        <button className="sidebar-close" type="button" aria-label="Close navigation" onClick={onNavigate}><X size={19} /></button>
+      </div>
       <div className="workspace-label">ATTENDANCE WORKSPACE</div>
       <NavigationLinks onNavigate={onNavigate} />
       <div className="sidebar-bottom">

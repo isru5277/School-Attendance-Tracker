@@ -433,7 +433,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 28px; }
 .hero-actions .button { min-height: 43px; padding: 0 17px; font-size: 12px; }
 .home-hero-image { margin: 0; }
-.home-hero-image img { display: block; width: 100%; min-height: 360px; max-height: 540px; object-fit: cover; border-radius: 10px; }
+.home-hero-image img { display: block; width: 100%; height: clamp(330px, 42vw, 540px); object-fit: cover; object-position: center; border-radius: 10px; }
 .home-hero-image figcaption { margin-top: 9px; color: var(--muted); font-size: 10px; }
 .school-summary {
   display: grid;
@@ -553,6 +553,8 @@ tbody tr:last-child td { border-bottom: 0; }
     transition: transform .2s ease;
   }
   .sidebar.sidebar-open { transform: translateX(0); }
+  .sidebar-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .sidebar-close { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border: 1px solid var(--border); border-radius: 6px; background: var(--card); color: var(--text); }
   .sidebar .school-brand { color: var(--navy); }
   .sidebar .school-brand-copy strong { font-size: 14px; }
   .sidebar .school-brand-copy small { color: var(--muted); }
@@ -565,7 +567,7 @@ tbody tr:last-child td { border-bottom: 0; }
   .page-content { padding: 96px 22px 40px; }
   .home-page-content { padding: 68px 0 0; }
   .home-hero { grid-template-columns: 1fr; gap: 34px; padding: 50px 24px; }
-  .home-hero-image img { min-height: 280px; }
+  .home-hero-image img { height: clamp(280px, 58vw, 430px); }
   .school-summary { grid-template-columns: 1fr; gap: 18px; padding: 42px 24px; }
   .home-feature-grid { grid-template-columns: 1fr; padding: 36px 24px 56px; }
   .schedule-form { grid-template-columns: 1fr 1fr; }
@@ -584,7 +586,7 @@ tbody tr:last-child td { border-bottom: 0; }
   .home-hero { padding: 39px 18px; }
   .home-hero h1 { font-size: 38px; }
   .home-lead { font-size: 15px; }
-  .home-hero-image img { min-height: 220px; }
+  .home-hero-image img { height: clamp(220px, 70vw, 340px); }
   .school-summary { padding: 36px 18px; }
   .home-feature-grid { padding: 30px 18px 48px; }
   .schedule-form { grid-template-columns: 1fr; }

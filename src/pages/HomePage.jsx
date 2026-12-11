@@ -1,17 +1,16 @@
 import { ArrowRight, CalendarCheck2, GraduationCap, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-const officialImage = 'https://ghion.freehosting.dev/assets/img/ceremony.jpg';
-
 export default function HomePage() {
   return (
     <div className="home-page">
       <section className="home-hero">
         <div className="home-hero-copy">
-          <p className="eyebrow">Ghion General Secondary School · Bahir Dar, Ethiopia</p>
-          <h1>Attendance tracking for Ghion students</h1>
+          <p className="eyebrow">Welcome to Ghion General Secondary School · Bahir Dar, Ethiopia</p>
+          <h1>Ghion General Secondary School Attendance Tracker</h1>
           <p className="home-lead">
-            A focused digital register for recording daily attendance, managing the student directory, and reviewing attendance reports.
+            A focused digital register for recording daily attendance, managing the student directory, and reviewing attendance reports
+            for students in Grades 9–12.
           </p>
           <div className="hero-actions">
             <Link className="button button-primary" to="/attendance">Take attendance <ArrowRight size={17} /></Link>
@@ -19,8 +18,8 @@ export default function HomePage() {
           </div>
         </div>
         <figure className="home-hero-image">
-          <img src={officialImage} alt="Ghion General Secondary School campus event" />
-          <figcaption>Photo from the official Ghion General Secondary School website.</figcaption>
+          <img src="/images/ghoin.jpg" alt="Students gathered at the Ghion General Secondary School entrance" />
+          <figcaption>Ghion General Secondary School community at the school entrance.</figcaption>
         </figure>
       </section>
 
