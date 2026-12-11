@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bell, Search } from 'lucide-react';
+import { Menu, Moon, Search, Sun } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import NavigationLinks from './NavigationLinks.jsx';
+import SchoolBrand from './SchoolBrand.jsx';
 
-export default function Topbar({ onMenuClick }) {
+export default function Topbar({ onMenuClick, theme, onThemeChange }) {
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
   const searchInput = useRef(null);
@@ -21,7 +23,9 @@ export default function Topbar({ onMenuClick }) {
 
   return (
     <header className="topbar">
-      <button className="topbar-mobile-spacer" aria-label="Open navigation" onClick={onMenuClick} />
+      <button className="mobile-menu-button" aria-label="Open navigation" onClick={onMenuClick}><Menu size={20} /></button>
+      <SchoolBrand compact />
+      <NavigationLinks />
       <div className="topbar-search">
         <Search size={17} />
         <input ref={searchInput} aria-label="Search students" value={query} placeholder="Search students..." onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => {
@@ -30,9 +34,10 @@ export default function Topbar({ onMenuClick }) {
         <kbd>⌘ K</kbd>
       </div>
       <div className="topbar-actions">
-        <span className="term-label"><span className="term-dot" /> {schoolYear} – {schoolYear + 1}</span>
-        <button className="icon-button notification-button" aria-label="Notifications"><Bell size={19} /><i /></button>
-        <div className="user-avatar">JD</div>
+        <span className="term-label"><span className="term-dot" /> {schoolYear}–{schoolYear + 1}</span>
+        <button className="icon-button" aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`} onClick={() => onThemeChange(theme === 'light' ? 'dark' : 'light')}>
+          {theme === 'light' ? <Moon size={19} /> : <Sun size={19} />}
+        </button>
       </div>
     </header>
   );

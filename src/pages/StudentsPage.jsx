@@ -6,7 +6,7 @@ import StudentForm from '../components/StudentForm.jsx';
 import { useAttendance } from '../context/AttendanceContext.jsx';
 
 const classOptions = ['All classes', 'Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'];
-const departmentOptions = ['All departments', 'Science', 'Arts', 'Commerce'];
+const departmentOptions = ['All departments', 'N/A', 'Natural', 'Social'];
 
 export default function StudentsPage() {
   const { students, addStudent, updateStudent, deleteStudent } = useAttendance();

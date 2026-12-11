@@ -4,6 +4,7 @@ import { createDemoAttendance, demoStudents } from '../utils/seedData.js';
 const STUDENTS_KEY = 'classly.students.v1';
 const ATTENDANCE_KEY = 'classly.attendance.v1';
 const AttendanceContext = createContext(null);
+const studentIdPattern = /^GHS-\d{5}$/;
 
 function readStorage(key, fallback) {
   try {
@@ -15,9 +16,26 @@ function readStorage(key, fallback) {
   }
 }
 
+function migrateStoredData() {
+  const storedStudents = readStorage(STUDENTS_KEY, demoStudents);
+  const storedRecords = readStorage(ATTENDANCE_KEY, createDemoAttendance());
+  const idMap = new Map();
+  const students = storedStudents.map((student, index) => {
+    const nextId = studentIdPattern.test(student.id) ? student.id : `GHS-${String(index + 1).padStart(5, '0')}`;
+    idMap.set(student.id, nextId);
+    return { ...student, id: nextId };
+  });
+  const records = storedRecords.map((record) => ({
+    ...record,
+    studentId: idMap.get(record.studentId) || record.studentId,
+  })).map((record) => ({ ...record, id: `${record.date}-${record.studentId}` }));
+  return { students, records };
+}
+
 export function AttendanceProvider({ children }) {
-  const [students, setStudents] = useState(() => readStorage(STUDENTS_KEY, demoStudents));
-  const [records, setRecords] = useState(() => readStorage(ATTENDANCE_KEY, createDemoAttendance()));
+  const [initialData] = useState(migrateStoredData);
+  const [students, setStudents] = useState(initialData.students);
+  const [records, setRecords] = useState(initialData.records);
 
   useEffect(() => {
     window.localStorage.setItem(STUDENTS_KEY, JSON.stringify(students));
@@ -28,7 +46,10 @@ export function AttendanceProvider({ children }) {
   }, [records]);
 
   const addStudent = useCallback((student) => {
-    const newStudent = { ...student, id: student.id.trim() };
+    const newStudent = { ...student, id: student.id.trim().toUpperCase() };
+    if (!studentIdPattern.test(newStudent.id)) {
+      return { error: 'Use the student ID format GHS-00001.' };
+    }
     if (students.some((item) => item.id.toLowerCase() === newStudent.id.toLowerCase())) {
       return { error: 'A student with this ID already exists.' };
     }
@@ -37,7 +58,10 @@ export function AttendanceProvider({ children }) {
   }, [students]);
 
   const updateStudent = useCallback((id, changes) => {
-    const nextId = changes.id.trim();
+    const nextId = changes.id.trim().toUpperCase();
+    if (!studentIdPattern.test(nextId)) {
+      return { error: 'Use the student ID format GHS-00001.' };
+    }
     if (students.some((item) => item.id !== id && item.id.toLowerCase() === nextId.toLowerCase())) {
       return { error: 'A student with this ID already exists.' };
     }

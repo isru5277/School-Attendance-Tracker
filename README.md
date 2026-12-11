@@ -1,6 +1,8 @@
-# Classly School Attendance Tracker
+# Ghion General Secondary School Attendance Tracker
 
-A responsive React dashboard for managing a school roster, daily attendance, and attendance reports. Student and attendance data are stored separately in the browser so they persist between visits on the same device.
+A responsive React attendance application for Ghion General Secondary School in Bahir Dar, Ethiopia. It preserves the existing student directory, daily register, dashboard, and reports while applying the school’s verified public identity.
+
+The project is an independent learning application. It is not represented as an official or authorized school deployment.
 
 ## Run locally
 
@@ -18,7 +20,7 @@ src/
   components/       Shared layout, forms, badges, cards, and chart
   context/          Shared student and attendance state with localStorage persistence
   hooks/            Reusable attendance summary calculation
-  pages/            Dashboard, students, attendance, and reports
+  pages/            Home, dashboard, students, attendance, schedule, about, and reports
   utils/            Date helpers and demonstration data
   App.jsx           Route definitions
   main.jsx          React application entry point
@@ -35,10 +37,11 @@ src/
 
 ## Included features
 
-- Student creation, editing, removal, search by name or ID, and class/department filters.
+- Student creation, editing, removal, search by name or ID, and class/department filters. IDs use the `GHS-00001` format.
 - Date-specific attendance drafts with Present, Absent, and Late statuses. Saving updates the existing student/date record instead of creating duplicates.
 - Dashboard totals, attendance rate, recent activity, and a seven-day chart.
 - Daily, weekly, and monthly reports, individual student percentages, attendance charts, and CSV export.
-- Responsive navigation and tables for desktop, tablet, and mobile layouts.
+- Fixed responsive navigation, a verified Ghion identity, a professional footer, and persistent light/dark themes.
+- A Time Schedule page that reproduces the official grade and section choices without inventing timetable data.
 
-On the first visit, the app adds sample students and a week of sample attendance. The separate `classly.students.v1` and `classly.attendance.v1` localStorage keys are then used for persistence. The dashboard attendance rate counts Present and Late as attended against the total student roster; report percentages count Present and Late against that student’s recorded attendance days. This is a frontend-only app: localStorage is per browser and does not synchronize data between devices.
+On the first visit, the app adds clearly fictional sample students and a week of sample attendance. The existing `classly.students.v1` and `classly.attendance.v1` localStorage keys are retained for persistence; prior generic IDs are migrated to the GHS format when the app opens. The dashboard attendance rate counts Present and Late as attended against the total student roster; report percentages count Present and Late against that student’s recorded attendance days. This is a frontend-only app: localStorage is per browser and does not synchronize data between devices.
