@@ -44,7 +44,7 @@ export default function AttendancePage() {
       <section className="panel register-panel">
         <div className="register-heading">
           <div><h2>{formatDate(date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</h2><p>{students.length} students <span>·</span> {markedCount} marked</p></div>
-          <div className="register-actions"><button className="button button-secondary" onClick={markAllPresent}><CheckCheck size={16} /> Mark all present</button><button className="button button-primary" onClick={save}><Check size={16} /> Save attendance</button></div>
+          <div className="register-actions"><button className="button button-secondary mark-all-present" onClick={markAllPresent}><CheckCheck size={16} /> Mark all present</button><button className="button button-primary" onClick={save}><Check size={16} /> Save attendance</button></div>
         </div>
         <div className="table-scroll">
           <table><thead><tr><th>Student</th><th>Student ID</th><th>Class</th><th>Attendance status</th></tr></thead>
