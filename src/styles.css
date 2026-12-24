@@ -448,10 +448,39 @@ tbody tr:last-child td { border-bottom: 0; }
 .school-summary h2, .about-intro h2 { margin: 0; color: var(--navy); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(27px, 3vw, 39px); }
 .school-summary p:last-child { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.75; }
 .home-feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 48px clamp(24px, 7vw, 96px) 72px; }
-.home-feature-card { border: 1px solid var(--border); border-radius: 9px; background: var(--card); padding: 25px; }
-.home-feature-card > span { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 7px; background: #E8F1EC; color: var(--blue); }
+.home-feature-card {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--card);
+  padding: 25px;
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+.home-feature-card > span {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 7px;
+  background: #E8F1EC;
+  color: var(--blue);
+  transition: transform .25s ease;
+}
 .home-feature-card h2 { margin: 18px 0 8px; color: var(--navy); font-size: 16px; }
 .home-feature-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+
+@media (hover: hover) {
+  .home-feature-card:hover {
+    border-color: #B7C8C0;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, .09);
+    transform: translateY(-5px);
+  }
+  .home-feature-card:hover > span { transform: translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-feature-card,
+  .home-feature-card > span { transition: none; }
+}
 
 .about-intro { padding: 30px; }
 .about-intro > p:last-child { max-width: 800px; margin: 15px 0 0; color: var(--muted); line-height: 1.75; }
