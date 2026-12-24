@@ -14,7 +14,7 @@ export default function HomePage() {
           </p>
           <div className="hero-actions">
             <Link className="button button-primary" to="/attendance">Take attendance <ArrowRight size={17} /></Link>
-            <Link className="button button-secondary" to="/students">View students</Link>
+            <Link className="button button-primary" to="/students">View students <ArrowRight size={17} /></Link>
           </div>
         </div>
         <figure className="home-hero-image">
