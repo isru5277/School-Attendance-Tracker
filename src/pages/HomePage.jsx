@@ -38,7 +38,7 @@ export default function HomePage() {
         <article className="home-feature-card">
           <span><CalendarCheck2 size={22} /></span>
           <h2>Daily attendance</h2>
-          <p>Record Present, Absent, and Late status for each student by date.</p>
+          <p>Record Present, Absent, Late, and Excused status for each student by date.</p>
         </article>
         <article className="home-feature-card">
           <span><Users size={22} /></span>

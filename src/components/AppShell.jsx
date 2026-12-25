@@ -11,6 +11,7 @@ const pageTitles = {
   '/schedule': ['Time Schedule', 'Review the official grade and section schedule choices.'],
   '/about': ['About', 'Learn about Ghion General Secondary School and this project.'],
   '/reports': ['Reports', 'Explore attendance trends and student summaries.'],
+  '/settings': ['Attendance Settings', 'Configure attendance statuses, school days, and timing.'],
 };
 
 export default function AppShell() {

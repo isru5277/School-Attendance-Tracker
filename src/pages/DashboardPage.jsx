@@ -44,6 +44,7 @@ export default function DashboardPage() {
                     { value: summary.present, className: 'donut-segment-present' },
                     { value: summary.late, className: 'donut-segment-late' },
                     { value: summary.absent, className: 'donut-segment-absent' },
+                    { value: summary.excused, className: 'donut-segment-excused' },
                   ];
                   let offset = 0;
                   return <>
@@ -64,6 +65,7 @@ export default function DashboardPage() {
             <div><span className="legend-name"><i className="legend-present" />Present</span><strong>{summary.present}</strong></div>
             <div><span className="legend-name"><i className="legend-late" />Late</span><strong>{summary.late}</strong></div>
             <div><span className="legend-name"><i className="legend-absent" />Absent</span><strong>{summary.absent}</strong></div>
+            <div><span className="legend-name"><i className="legend-excused" />Excused</span><strong>{summary.excused}</strong></div>
             <div><span className="legend-name"><i className="legend-unmarked" />Not marked</span><strong>{summary.unmarked}</strong></div>
           </div>
         </article>

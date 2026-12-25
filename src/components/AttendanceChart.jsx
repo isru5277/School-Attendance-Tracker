@@ -1,6 +1,6 @@
 import { formatDate } from '../utils/date.js';
 
-const chartColors = { present: '#16A34A', absent: '#DC2626', late: '#EA580C' };
+const chartColors = { present: '#16A34A', absent: '#DC2626', late: '#EA580C', excused: '#7C3AED' };
 
 export default function AttendanceChart({ dates, records, compact = false }) {
   const width = 720;
@@ -11,7 +11,7 @@ export default function AttendanceChart({ dates, records, compact = false }) {
   const daily = dates.map((date) => {
     const onDay = records.filter((record) => record.date === date);
     const count = (status) => onDay.filter((record) => record.status === status).length;
-    return { date, present: count('present'), absent: count('absent'), late: count('late'), total: onDay.length };
+    return { date, present: count('present'), absent: count('absent'), late: count('late'), excused: count('excused'), total: onDay.length };
   });
   const max = Math.max(4, ...daily.map((day) => day.total));
   const x = (index) => padding.left + (daily.length <= 1 ? plotWidth / 2 : (index * plotWidth) / (daily.length - 1));

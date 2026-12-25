@@ -6,6 +6,7 @@ import DashboardPage from './pages/DashboardPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import ReportsPage from './pages/ReportsPage.jsx';
 import SchedulePage from './pages/SchedulePage.jsx';
+import SettingsPage from './pages/SettingsPage.jsx';
 import StudentsPage from './pages/StudentsPage.jsx';
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
         <Route path="schedule" element={<SchedulePage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="reports" element={<ReportsPage />} />
+        <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

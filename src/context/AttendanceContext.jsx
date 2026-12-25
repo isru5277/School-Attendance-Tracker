@@ -3,8 +3,25 @@ import { createDemoAttendance, demoStudents } from '../utils/seedData.js';
 
 const STUDENTS_KEY = 'classly.students.v1';
 const ATTENDANCE_KEY = 'classly.attendance.v1';
+const SETTINGS_KEY = 'ghs.attendance-settings.v1';
 const AttendanceContext = createContext(null);
 const studentIdPattern = /^GHS-\d{5}$/;
+export const ATTENDANCE_STATUSES = ['present', 'absent', 'late', 'excused'];
+export const DEFAULT_ATTENDANCE_SETTINGS = {
+  statuses: {
+    present: true,
+    absent: true,
+    late: true,
+    excused: true,
+  },
+  schoolDays: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
+  attendanceStart: '08:00',
+  attendanceClose: '16:00',
+  lateAfter: '08:30',
+  defaultStatus: 'present',
+};
+
+const schoolDayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
 function readStorage(key, fallback) {
   try {
@@ -32,10 +49,74 @@ function migrateStoredData() {
   return { students, records };
 }
 
+function normalizeSettings(value) {
+  const candidate = value && typeof value === 'object' ? value : {};
+  const statuses = candidate.statuses && typeof candidate.statuses === 'object'
+    ? { ...DEFAULT_ATTENDANCE_SETTINGS.statuses, ...candidate.statuses }
+    : { ...DEFAULT_ATTENDANCE_SETTINGS.statuses };
+  const schoolDays = Array.isArray(candidate.schoolDays)
+    ? candidate.schoolDays.filter((day) => schoolDayNames.includes(day))
+    : [...DEFAULT_ATTENDANCE_SETTINGS.schoolDays];
+  return {
+    statuses: Object.fromEntries(ATTENDANCE_STATUSES.map((status) => [status, statuses[status] !== false])),
+    schoolDays: [...new Set(schoolDays)],
+    attendanceStart: candidate.attendanceStart || DEFAULT_ATTENDANCE_SETTINGS.attendanceStart,
+    attendanceClose: candidate.attendanceClose || DEFAULT_ATTENDANCE_SETTINGS.attendanceClose,
+    lateAfter: candidate.lateAfter || DEFAULT_ATTENDANCE_SETTINGS.lateAfter,
+    defaultStatus: ATTENDANCE_STATUSES.includes(candidate.defaultStatus)
+      ? candidate.defaultStatus
+      : DEFAULT_ATTENDANCE_SETTINGS.defaultStatus,
+  };
+}
+
+function readSettings() {
+  const stored = readStorage(SETTINGS_KEY, DEFAULT_ATTENDANCE_SETTINGS);
+  const normalized = normalizeSettings(stored);
+  return validateSettings(normalized) ? normalizeSettings(DEFAULT_ATTENDANCE_SETTINGS) : normalized;
+}
+
+function timeToMinutes(time) {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return null;
+  const [hours, minutes] = time.split(':').map(Number);
+  return hours * 60 + minutes;
+}
+
+function validateSettings(settings) {
+  const enabledStatuses = ATTENDANCE_STATUSES.filter((status) => settings.statuses[status]);
+  if (!enabledStatuses.length) return 'Enable at least one attendance status.';
+  if (!settings.schoolDays.length) return 'Select at least one school day.';
+  const start = timeToMinutes(settings.attendanceStart);
+  const close = timeToMinutes(settings.attendanceClose);
+  const late = timeToMinutes(settings.lateAfter);
+  if (start === null || close === null || late === null) return 'Enter valid attendance times.';
+  if (close <= start) return 'Closing time must be after the attendance start time.';
+  if (late < start || late > close) return 'Late time must be within the attendance window.';
+  if (!settings.statuses[settings.defaultStatus]) return 'The default status must be enabled.';
+  return null;
+}
+
+export function isSchoolDay(date, settings) {
+  const day = new Date(`${date}T12:00:00`).getDay();
+  return settings.schoolDays.includes(schoolDayNames[day]);
+}
+
+export function getAttendanceAvailability(date, settings) {
+  const today = new Date();
+  const todayValue = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  if (date !== todayValue) return 'open';
+  const now = today.getHours() * 60 + today.getMinutes();
+  const start = timeToMinutes(settings.attendanceStart);
+  const close = timeToMinutes(settings.attendanceClose);
+  if (now < start) return 'not-open';
+  if (now > close) return 'closed';
+  return 'open';
+}
+
 export function AttendanceProvider({ children }) {
   const [initialData] = useState(migrateStoredData);
   const [students, setStudents] = useState(initialData.students);
   const [records, setRecords] = useState(initialData.records);
+  const [settings, setSettings] = useState(readSettings);
 
   useEffect(() => {
     window.localStorage.setItem(STUDENTS_KEY, JSON.stringify(students));
@@ -44,6 +125,26 @@ export function AttendanceProvider({ children }) {
   useEffect(() => {
     window.localStorage.setItem(ATTENDANCE_KEY, JSON.stringify(records));
   }, [records]);
+
+  useEffect(() => {
+    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  }, [settings]);
+
+  const saveSettings = useCallback((changes) => {
+    const nextSettings = normalizeSettings(changes);
+    const error = validateSettings(nextSettings);
+    if (error) return { error };
+    setSettings(nextSettings);
+    return { error: null };
+  }, []);
+
+  const resetSettings = useCallback(() => {
+    setSettings({
+      ...DEFAULT_ATTENDANCE_SETTINGS,
+      statuses: { ...DEFAULT_ATTENDANCE_SETTINGS.statuses },
+      schoolDays: [...DEFAULT_ATTENDANCE_SETTINGS.schoolDays],
+    });
+  }, []);
 
   const addStudent = useCallback((student) => {
     const newStudent = { ...student, id: student.id.trim().toUpperCase() };
@@ -83,8 +184,8 @@ export function AttendanceProvider({ children }) {
     if (!students.some((student) => student.id === studentId)) {
       return { error: 'This student is no longer in the roster.' };
     }
-    if (!['present', 'absent', 'late'].includes(status)) {
-      return { error: 'Choose Present, Absent, or Late.' };
+    if (!ATTENDANCE_STATUSES.includes(status) || !settings.statuses[status]) {
+      return { error: 'Choose an enabled attendance status.' };
     }
     setRecords((current) => {
       const existing = current.find((record) => record.date === date && record.studentId === studentId);
@@ -102,14 +203,14 @@ export function AttendanceProvider({ children }) {
       }];
     });
     return { error: null };
-  }, [students]);
+  }, [settings.statuses, students]);
 
   const saveAttendanceBatch = useCallback((date, entries) => {
     const validIds = new Set(students.map((student) => student.id));
     setRecords((current) => {
       const byStudent = new Map(current.filter((record) => record.date === date).map((record) => [record.studentId, record]));
       entries.forEach(({ studentId, status }) => {
-        if (!validIds.has(studentId) || !['present', 'absent', 'late'].includes(status)) return;
+        if (!validIds.has(studentId) || !ATTENDANCE_STATUSES.includes(status) || !settings.statuses[status]) return;
         byStudent.set(studentId, {
           id: `${date}-${studentId}`,
           studentId,
@@ -120,7 +221,7 @@ export function AttendanceProvider({ children }) {
       });
       return [...current.filter((record) => record.date !== date), ...Array.from(byStudent.values()).filter((record) => record.date === date)];
     });
-  }, [students]);
+  }, [settings.statuses, students]);
 
   const value = useMemo(() => ({
     students,
@@ -130,7 +231,10 @@ export function AttendanceProvider({ children }) {
     deleteStudent,
     saveAttendance,
     saveAttendanceBatch,
-  }), [students, records, addStudent, updateStudent, deleteStudent, saveAttendance, saveAttendanceBatch]);
+    settings,
+    saveSettings,
+    resetSettings,
+  }), [students, records, addStudent, updateStudent, deleteStudent, saveAttendance, saveAttendanceBatch, settings, saveSettings, resetSettings]);
 
   return <AttendanceContext.Provider value={value}>{children}</AttendanceContext.Provider>;
 }

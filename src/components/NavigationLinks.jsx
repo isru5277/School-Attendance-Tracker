@@ -1,4 +1,4 @@
-import { CalendarDays, ClipboardCheck, GraduationCap, House, Info, ChartNoAxesCombined } from 'lucide-react';
+import { CalendarDays, ClipboardCheck, GraduationCap, House, Info, ChartNoAxesCombined, Settings } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 
 export const navigationItems = [
@@ -8,6 +8,7 @@ export const navigationItems = [
   { to: '/schedule', label: 'Time Schedule', icon: CalendarDays },
   { to: '/about', label: 'About', icon: Info },
   { to: '/reports', label: 'Reports', icon: ChartNoAxesCombined },
+  { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
 export default function NavigationLinks({ onNavigate }) {
